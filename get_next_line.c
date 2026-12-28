@@ -12,32 +12,34 @@
 
 #include "get_next_line.h"
 
-static char	*ft_read_stash(int fd, char *stash)
+static char	*ft_read_stash(int fd, char *stash) //Lee el archivo y acumula datos en stash.
 {
 	char	*buffer; //recipiente temporal
 	int		bytes; //guarda el resultado de read()
 
-	buffer = malloc((size_t)BUFFER_SIZE + 1);
-	bytes = 1;
+	buffer = malloc((size_t)BUFFER_SIZE + 1); //necesitamos espacio para los bytes leídos y un byte adicional para el terminador '\0'
+	bytes = 1; //Inicializa bytes en 1 para permitir que comience el bucle.
 	if (buffer == NULL)
 		bytes = -1;
 	while (bytes > 0 && !ft_strchr(stash, SEP)) //Esta condición decide si debemos seguir leyendo del archivo o detenernos.
+	// 1. La última lectura haya sido correcta (bytes > 0).
+	// 2. Todavía no hayamos encontrado SEP, que representa '\n'.
 	{
-		bytes = read(fd, buffer, BUFFER_SIZE); //read devuelve un numero que indica cuantos bytes ha leido.
-		if (bytes == -1)
+		bytes = read(fd, buffer, BUFFER_SIZE); //read devuelve un numero que indica cuantos bytes ha leido. Lee como máximo BUFFER_SIZE bytes del archivo identificado por fd.
+		if (bytes == -1) //Si read() devuelve -1, salimos del bucle.
 			break ;
-		buffer[bytes] = '\0';
-		stash = ft_strjoin(stash, buffer); //stash: conserva el contenido acumulado de las lecturas anteriores y la actual.
-		if (stash == NULL)
+		buffer[bytes] = '\0'; //Añade el terminador de cadena después del último byte leído. Por ejemplo, si bytes == 4, coloca '\0' en buffer[4].
+		stash = ft_strjoin(stash, buffer); //stash: conserva el contenido acumulado de las lecturas anteriores y la actual. Une el contenido anterior de stash con el contenido nuevo de buffer.
+		if (stash == NULL) //Si ft_strjoin() no pudo crear la nueva cadena, salimos del bucle.
 			break ;
 	}
-	free(buffer);
-	if (bytes == -1)
+	free(buffer); //Liberamos la memoria temporal que habíamos reservado con malloc().
+	if (bytes == -1) //Si hubo un error de lectura o de reserva inicial de memoria, libera stash y devuelve NULL.
 	{
 		free(stash);
 		return (NULL);
 	}
-	return (stash);
+	return (stash); //La función libera el buffer temporal y devuelve stash, salvo que haya detectado un error mediante bytes == -1.
 }
 
 static char	*ft_get_line(char *stash)
