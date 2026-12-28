@@ -44,16 +44,20 @@ static char	*ft_read_stash(int fd, char *stash) //Lee el archivo y acumula datos
 
 static char	*ft_get_line(char *stash)
 {
-	int	i;
+	int	i; //i será nuestro índice para recorrer la cadena stash.
 
-	if (stash == NULL || stash[0] == '\0')
+	if (stash == NULL || stash[0] == '\0') //Comprueba dos situaciones:
+	//1. stash == NULL: no tenemos una cadena válida.
+	//2. stash[0] == '\0': tenemos una cadena vacía.
 		return (NULL);
 	i = 0;
-	while (stash[i] && stash[i] != SEP)
+	while (stash[i] && stash[i] != SEP) //El bucle avanza mientras se cumplan dos condiciones:
+	//1. stash[i] no sea '\0': todavía hay caracteres.
+	//2. stash[i] != SEP: todavía no hemos encontrado '\n'.
 		i++;
-	if (stash[i] == SEP)
+	if (stash[i] == SEP) //incrementamos i porque queremos incluir el carácter \n en la línea que vamos a devolver.
 		i++;
-	return (ft_substr(stash, 0, i));
+	return (ft_substr(stash, 0, i)); //utilizamos ft_substr() para crear una nueva cadena.
 }
 
 static char	*ft_new_stash(char *stash)
