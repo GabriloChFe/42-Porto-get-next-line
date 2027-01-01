@@ -62,23 +62,30 @@ static char	*ft_get_line(char *stash)
 
 static char	*ft_new_stash(char *stash)
 {
-	int		i;
+	int		i; //nos permite recorrer la cadena stash mediante sus índices, empezando desde 0.
 	char	*new;
 
 	i = 0;
-	while (stash[i] && stash[i] != SEP)
+	while (stash[i] && stash[i] != SEP) //Este bucle busca el primer \n, igual que en ft_get_line().
 		i++;
-	if (stash[i] != SEP || stash[i + 1] == '\0')
+	if (stash[i] != SEP || stash[i + 1] == '\0') //Aquí hay dos comprobaciones:
+	//1. stash[i] != SEP: no encontramos ningún salto de línea. Por tanto, no hay una segunda línea que conservar.
+	//2. stash[i + 1] == '\0': encontramos \n, pero no hay ningún carácter después. Tampoco queda contenido.
 	{
 		free(stash);
 		return (NULL);
 	}
 	new = ft_substr(stash, i + 1, ft_strlen(stash) - i - 1);
-	free(stash);
-	return (new);
+	// i + 1: comienza justo después del \n.
+	// ft_strlen(stash) - i - 1: calcula cuántos caracteres quedan.
+	// ft_substr(): crea una nueva cadena con ese contenido.
+	// free(stash): libera la cadena original.
+	// return (new): devuelve la nueva cadena.
+	free(stash); // Liberamos la cadena original.
+	return (new); // devolvemos la nueva cadena.
 }
 
-char	*get_next_line(int fd)
+char	*get_next_line(int fd) 
 {
 	static char	*stash;
 	char		*line;
